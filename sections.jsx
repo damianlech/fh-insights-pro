@@ -36,7 +36,7 @@ function DashHeader({ isPro, onUnlock, range, setRange, onOpenTweaks }) {
         <div className="fh-header-actions">
           <Segmented
             value={range}
-            onChange={setRange}
+            onChange={(v) => { posthog.capture("date_range_changed", { range: v, previous_range: range }); setRange(v); }}
             options={[
               { value: "7d", label: "7 dni" },
               { value: "30d", label: "30 dni" },
@@ -79,7 +79,7 @@ function RevenueCard({ isPro, range }) {
         <Segmented
           size="sm"
           value={view}
-          onChange={setView}
+          onChange={(v) => { posthog.capture("revenue_view_changed", { view: v, previous_view: view }); setView(v); }}
           options={[
             { value: "revenue", label: "Przychód" },
             { value: "orders", label: "Zamówienia" },
@@ -134,7 +134,9 @@ function ProductTable({ isPro, onUnlock }) {
   }, [q, sort, dir]);
 
   const toggleSort = (k) => {
-    if (sort === k) setDir(dir === "desc" ? "asc" : "desc");
+    const newDir = sort === k ? (dir === "desc" ? "asc" : "desc") : "desc";
+    posthog.capture("product_table_sorted", { column: k, direction: newDir });
+    if (sort === k) setDir(newDir);
     else { setSort(k); setDir("desc"); }
   };
   const SortHead = ({ k, children, align }) => (
@@ -157,7 +159,7 @@ function ProductTable({ isPro, onUnlock }) {
             </svg>
             <input
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => { setQ(e.target.value); if (e.target.value.length > 1) posthog.capture("product_searched", { query_length: e.target.value.length }); }}
               placeholder="Szukaj produktu..."
             />
           </div>
@@ -442,7 +444,7 @@ function DemographicsCard({ isPro, onUnlock }) {
         <Segmented
           size="sm"
           value={tab}
-          onChange={setTab}
+          onChange={(v) => { posthog.capture("demographics_tab_changed", { tab: v, previous_tab: tab }); setTab(v); }}
           options={[
             { value: "age", label: "Wiek" },
             { value: "gender", label: "Płeć" },

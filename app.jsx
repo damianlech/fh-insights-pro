@@ -19,7 +19,15 @@ function App() {
     document.documentElement.dataset.theme = tweaks.theme;
   }, [tweaks.theme]);
 
-  const openUpgrade = () => setUpgradeOpen(true);
+  // Track dashboard view on mount
+  useAE(() => {
+    posthog.capture("dashboard_viewed", { tier: tweaks.tier });
+  }, []);
+
+  const openUpgrade = (source) => {
+    posthog.capture("upgrade_modal_opened", { source: source || "unknown", tier: tweaks.tier });
+    setUpgradeOpen(true);
+  };
   const completeUpgrade = () => {
     setUpgradeOpen(false);
     setTweak("tier", "pro");
@@ -36,7 +44,7 @@ function App() {
     <div className="fh-app">
       <DashHeader
         isPro={isPro}
-        onUnlock={openUpgrade}
+        onUnlock={() => openUpgrade("header")}
         range={range}
         setRange={setRange}
       />
@@ -47,22 +55,22 @@ function App() {
         <div className="fh-grid" key={chartKey}>
           <div className="fh-grid-col fh-grid-col--main">
             <RevenueCard isPro={isPro} range={range}/>
-            <ProductTable isPro={isPro} onUnlock={openUpgrade}/>
+            <ProductTable isPro={isPro} onUnlock={() => openUpgrade("product_table")}/>
           </div>
           <div className="fh-grid-col fh-grid-col--side">
-            <CompetitorCard isPro={isPro} onUnlock={openUpgrade}/>
-            <TrendingCard isPro={isPro} onUnlock={openUpgrade}/>
+            <CompetitorCard isPro={isPro} onUnlock={() => openUpgrade("competitor_card")}/>
+            <TrendingCard isPro={isPro} onUnlock={() => openUpgrade("trending_card")}/>
           </div>
         </div>
 
         <div className="fh-grid fh-grid--3" key={`s-${chartKey}`}>
-          <ReturnsCard isPro={isPro} onUnlock={openUpgrade}/>
-          <InventoryCard isPro={isPro} onUnlock={openUpgrade}/>
-          <DemographicsCard isPro={isPro} onUnlock={openUpgrade}/>
+          <ReturnsCard isPro={isPro} onUnlock={() => openUpgrade("returns_card")}/>
+          <InventoryCard isPro={isPro} onUnlock={() => openUpgrade("inventory_card")}/>
+          <DemographicsCard isPro={isPro} onUnlock={() => openUpgrade("demographics_card")}/>
         </div>
 
         <div className="fh-grid fh-grid--full" key={`k-${chartKey}`}>
-          <KeywordsCard isPro={isPro} onUnlock={openUpgrade}/>
+          <KeywordsCard isPro={isPro} onUnlock={() => openUpgrade("keywords_card")}/>
         </div>
 
         <footer className="fh-foot">

@@ -16,6 +16,7 @@ function UpgradeModal({ open, onClose, onComplete }) {
 
   useUE(() => {
     if (step === "processing") {
+      posthog.capture("upgrade_completed", { plan: "pro_monthly", amount_pln: 99 });
       const t = setTimeout(() => setStep("success"), 1800);
       return () => clearTimeout(t);
     }
@@ -41,9 +42,9 @@ function UpgradeModal({ open, onClose, onComplete }) {
   };
 
   return (
-    <div className="fh-modal-backdrop" onClick={onClose}>
+    <div className="fh-modal-backdrop" onClick={() => { posthog.capture("upgrade_modal_dismissed", { step }); onClose(); }}>
       <div className="fh-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="fh-modal-close" onClick={onClose} aria-label="Zamknij">×</button>
+        <button className="fh-modal-close" onClick={() => { posthog.capture("upgrade_modal_dismissed", { step }); onClose(); }} aria-label="Zamknij">×</button>
 
         {step === "intro" && (
           <div className="fh-modal-body">
@@ -74,7 +75,7 @@ function UpgradeModal({ open, onClose, onComplete }) {
                 </div>
                 <div className="fh-mute fh-tiny">+ 22% prowizja od transakcji bez zmian</div>
               </div>
-              <button className="fh-btn fh-btn--primary fh-btn--lg" onClick={() => setStep("payment")}>
+              <button className="fh-btn fh-btn--primary fh-btn--lg" onClick={() => { posthog.capture("upgrade_modal_step_viewed", { step: "payment" }); setStep("payment"); }}>
                 Kontynuuj <span className="fh-arrow">→</span>
               </button>
             </div>
